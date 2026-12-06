@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+bash scripts/check-agent-harness.sh
+bash scripts/test-agent-harness.sh
+
 xcodegen generate
 swiftlint lint --strict
 swift test
