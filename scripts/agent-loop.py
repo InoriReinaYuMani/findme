@@ -39,7 +39,7 @@ def run_loop(task, rules, agent, verify, scope):
         if attempt:
             prompt += "\n\nRepair attempt " + str(attempt) + ": diagnose the failing verification.\n" + log[-12000:]
         if agent(prompt) != 0:
-            return False, "Codex failed or stopped; inspect private logs."
+            return False, "Codex failed or stopped; inspect the local environment and authentication."
         changed = scope()
         if not changed:
             return False, "No source/test changes; review task manually."
