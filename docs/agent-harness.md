@@ -22,3 +22,7 @@ Configure main branch rules separately to require PRs and successful build-test 
 ## Rollout status
 
 This document is the initial operating guide. Agent runtime orchestration, automatic repair, branch protection, ChatGPT project configuration, staging deployment and signing must be implemented or verified separately before claiming end-to-end autonomy.
+
+## Portability and regression checks
+
+The candidate [shared development guide](shared-agent-rules.md) is staged here until a separate shared-rules repository is provisioned. It does not replace AGENTS.md. Both CI and the local CI entry point run `bash scripts/test-agent-harness.sh` to verify that missing or empty required files and selected tracked credential filenames are rejected, while clean fixtures and untracked placeholders pass. These tests do not prove agent compliance or detect all secrets.
