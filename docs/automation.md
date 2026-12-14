@@ -11,7 +11,7 @@ This repository is set up for a low-cost issue-to-TestFlight workflow:
 
 ## Cloud-only development (no local Mac required)
 
-Create a branch and pull request on GitHub (or use a cloud coding agent). GitHub Actions runs on `macos-26`, provides Xcode 26 or newer and iOS SDK 26 or newer, and executes checks without a developer Mac. The CI workflow runs on pull requests, pushes to `main`, and manually via `workflow_dispatch`.
+Create a branch and pull request on GitHub (or use a cloud coding agent). GitHub Actions CI uses `macos-15` with the installed Xcode 26.3 selected explicitly (the default there is Xcode 16.4); the TestFlight job uses `macos-26` with Xcode 26+. Both execute in GitHub-hosted runners, without a developer Mac. The CI workflow runs on pull requests, pushes to `main`, and manually via `workflow_dispatch`.
 
 To distribute a signed build, configure Apple Developer membership, App Store Connect API access, signing credentials, and the GitHub `testflight` environment, then manually run the TestFlight workflow. A successful simulator build alone does not confirm TestFlight uploads will work.
 
@@ -68,4 +68,4 @@ Keep the Apple official Xcode MCP configured on developer machines for future Co
 
 ## CI reliability notes
 
-The pull-request workflow intentionally uses `macos-26` instead of `macos-latest` and builds with `generic/platform=iOS Simulator`. This keeps the Xcode toolchain on a runner with Xcode 26+ and avoids unavailable named simulators such as `iPhone 16`. Both iOS CI and TestFlight check Xcode and the iOS SDK major versions before building. Swift package tests still validate `FindMeCore`; the Xcode step validates that the generated app project builds without requiring code signing.
+The pull-request workflow uses `macos-15` but pins `DEVELOPER_DIR` to Xcode 26.3 because macOS 26 runners can be delayed by GitHub-hosted runner capacity. It builds with `generic/platform=iOS Simulator` to avoid relying on a named simulator. The TestFlight workflow uses `macos-26`. Both iOS CI and TestFlight check Xcode and the iOS SDK major versions before building. Swift package tests still validate `FindMeCore`; the Xcode step validates that the generated app project builds without requiring code signing.
