@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build-test:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -23,8 +23,16 @@ jobs:
           bash scripts/check-agent-harness.sh
           bash scripts/test-agent-harness.sh
 
-      - name: Select default Xcode
-        run: xcodebuild -version
+      - name: Verify App Store Xcode toolchain
+        run: |
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          XCODE_MAJOR="$(xcodebuild -version | awk '/^Xcode / {split($2, v, "."); print v[1]}')"
+          IOS_SDK_MAJOR="$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)"
+          if [ "${XCODE_MAJOR:-0}" -lt 26 ] || [ "${IOS_SDK_MAJOR:-0}" -lt 26 ]; then
+            echo "App Store builds require Xcode 26+ and iOS SDK 26+." >&2
+            exit 1
+          fi
 
       - name: Install tooling
         run: |
