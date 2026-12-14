@@ -9,7 +9,13 @@ This repository is set up for a low-cost issue-to-TestFlight workflow:
 5. Merge after approval and green CI.
 6. Run the `TestFlight` workflow manually when you want to distribute a build.
 
-## Required local tools
+## Cloud-only development (no local Mac required)
+
+Create a branch and pull request on GitHub (or use a cloud coding agent). GitHub Actions runs on `macos-26`, provides Xcode 26 or newer and iOS SDK 26 or newer, and executes checks without a developer Mac. The CI workflow runs on pull requests, pushes to `main`, and manually via `workflow_dispatch`.
+
+To distribute a signed build, configure Apple Developer membership, App Store Connect API access, signing credentials, and the GitHub `testflight` environment, then manually run the TestFlight workflow. A successful simulator build alone does not confirm TestFlight uploads will work.
+
+## Optional local tools
 
 - Xcode 26 or newer
 - `xcodebuild`
@@ -62,4 +68,4 @@ Keep the Apple official Xcode MCP configured on developer machines for future Co
 
 ## CI reliability notes
 
-The pull-request workflow intentionally uses `macos-15` instead of `macos-latest` and builds with `generic/platform=iOS Simulator`. This avoids two common sources of free-runner flakes: hosted-image migration notices and unavailable named simulators such as `iPhone 16`. Swift package tests still validate `FindMeCore`; the Xcode step validates that the generated app project builds without requiring code signing.
+The pull-request workflow intentionally uses `macos-26` instead of `macos-latest` and builds with `generic/platform=iOS Simulator`. This keeps the Xcode toolchain on a runner with Xcode 26+ and avoids unavailable named simulators such as `iPhone 16`. Both iOS CI and TestFlight check Xcode and the iOS SDK major versions before building. Swift package tests still validate `FindMeCore`; the Xcode step validates that the generated app project builds without requiring code signing.
