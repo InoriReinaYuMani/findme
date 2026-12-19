@@ -17,7 +17,8 @@ final class RemoteSharingTests: XCTestCase {
         process.standardOutput = output
         try process.run()
         defer { if process.isRunning { process.terminate() } }
-        let port = try XCTUnwrap(Int(String(decoding: output.fileHandleForReading.availableData, as: UTF8.self)))
+        let raw = try XCTUnwrap(String(data: output.fileHandleForReading.availableData, encoding: .utf8))
+        let port = try XCTUnwrap(Int(raw))
         let url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)"))
         let first = try RemoteSharingStore(endpoint: url) { "alpha" }
         let second = try RemoteSharingStore(endpoint: url) { "beta" }
