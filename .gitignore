@@ -2,3 +2,4 @@
 DerivedData/
 .swiftpm/
 *.xcuserdata/
+GoogleService-Info.plist
