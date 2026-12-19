@@ -13,7 +13,7 @@ final class RoomViewModel: NSObject, ObservableObject {
     @Published var isSharingLocation = false
 
     private let store: RoomStore
-    private let sharing: any SharingStore = LocalSharingStore()
+    private let sharing: any SharingStore
     private var locationManager: CLLocationManager?
     private var intent = SharingIntent()
     private var worker: Task<Void, Never>?
@@ -23,7 +23,8 @@ final class RoomViewModel: NSObject, ObservableObject {
     @Published private(set) var requested = false
     private let participantID = UUID()
 
-    override init() {
+    init(sharing: any SharingStore = LocalSharingStore()) {
+        self.sharing = sharing
         self.store = InMemoryRoomStore()
         super.init()
     }
