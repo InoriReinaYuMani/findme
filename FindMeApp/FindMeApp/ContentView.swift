@@ -34,8 +34,8 @@ private struct JoinRoomView: View {
             }
 
             Section("使い方") {
-                Text("同じ合言葉を入力した人が同じルームに入り、許可後に現在地を共有します。")
-                Text("このサンプルはアプリ内メモリの共有ストアを使います。本番では RoomStore をサーバー実装に差し替えてください。")
+                Text("同じ合言葉を入力した人が同じルームに入り、「位置共有を開始」を押して許可すると現在地を表示します。")
+                Text("この版は端末内のデモです。他の端末には送信しません。")
                     .foregroundStyle(.secondary)
             }
         }
@@ -69,19 +69,28 @@ private struct RoomMapView: View {
                 }
             }
             .mapControls {
-                MapUserLocationButton()
                 MapCompass()
             }
 
             List {
-                Section("ルームID") {
+                Section("端末内デモ") {
+                    Button(viewModel.requested ? "位置共有を停止" : "位置共有を開始") {
+                        if viewModel.requested {
+                            viewModel.stopSharing()
+                        } else {
+                            viewModel.startSharing()
+                        }
+                    }
+                    if let message = viewModel.errorMessage {
+                        Text(message).foregroundStyle(.red)
+                    }
                     Text(roomID)
                         .font(.footnote.monospaced())
                 }
 
                 Section("参加者") {
                     if viewModel.locations.isEmpty {
-                        Text(viewModel.isSharingLocation ? "現在地を取得中です…" : "位置情報の許可を待っています。")
+                        Text(viewModel.isSharingLocation ? "現在地を取得中です…" : (viewModel.requested ? "許可を待っています" : "位置共有はオフです"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(viewModel.locations) { location in
