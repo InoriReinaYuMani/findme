@@ -36,6 +36,17 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  PreviewUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [PreviewUITests]
+    dependencies:
+      - target: FindMe
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: FindMe
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.findme.previewtests
 schemes:
   FindMe:
     build:
@@ -45,3 +56,4 @@ schemes:
       gatherCoverageData: true
       targets:
         - FindMeCoreTests
+        - PreviewUITests
