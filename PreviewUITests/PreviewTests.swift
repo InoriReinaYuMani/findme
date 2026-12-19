@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 final class PreviewTests: XCTestCase {
@@ -31,6 +32,10 @@ final class PreviewTests: XCTestCase {
             XCTAssertTrue(prompt.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "FindMe")).firstMatch.exists)
             prompt.buttons["Allow Once"].tap()
         }
+        XCTAssertTrue(app.buttons["位置共有を停止"].waitForExistence(timeout: 8))
+        let device = XCUIDevice.shared
+        defer { device.location = nil }
+        device.location = XCUILocation(location: CLLocation(latitude: 35.6813, longitude: 139.7672))
         XCTAssertTrue(app.staticTexts["位置共有中（この端末のみ）"].waitForExistence(timeout: 25))
         capture("03-Sharing")
         let stop = app.buttons["位置共有を停止"]
