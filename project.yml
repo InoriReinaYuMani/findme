@@ -7,6 +7,9 @@ options:
 packages:
   FindMeCore:
     path: .
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.0.0
 targets:
   FindMe:
     type: application
@@ -18,6 +21,12 @@ targets:
     dependencies:
       - package: FindMeCore
         product: FindMeCore
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.findme
