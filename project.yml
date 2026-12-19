@@ -15,6 +15,9 @@ targets:
       - path: FindMeApp/FindMeApp
     info:
       path: FindMeApp/FindMeApp/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: 位置共有を開始したときに、現在地をルームの地図に表示します。
     dependencies:
       - package: FindMeCore
         product: FindMeCore
