@@ -10,9 +10,23 @@ struct ContentView: View {
         NavigationStack {
             if let room = viewModel.activeRoom {
                 RoomMapView(roomID: room.id)
+            } else if viewModel.remoteMode {
+                GuestEntry()
             } else {
                 JoinRoomView()
             }
+        }
+        .onOpenURL { viewModel.openInvite($0) }
+        .task(id: viewModel.lobby?.id) {
+            if viewModel.lobby != nil { await viewModel.refreshLobby() }
+        }
+        .alert("FindMe", isPresented: Binding(
+            get: { viewModel.notice != nil },
+            set: { if !$0 { viewModel.notice = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(viewModel.notice ?? "")
         }
     }
 }
@@ -106,6 +120,7 @@ private struct JoinRoomView: View {
 private struct RoomMapView: View {
     @EnvironmentObject private var viewModel: RoomViewModel
     let roomID: String
+    @State private var confirmingExit = false
 
     var body: some View {
         GeometryReader { size in
@@ -115,6 +130,9 @@ private struct RoomMapView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         sharingControls
+                        if viewModel.lobby?.host == true {
+                            NavigationLink("招待・参加者の管理") { GuestManagement() }
+                        }
                         Divider()
                         participants
                         Text("ルームID  \(roomID)")
@@ -128,12 +146,21 @@ private struct RoomMapView: View {
                 }
             }
         }
+        .confirmationDialog("ルームを退出しますか？", isPresented: $confirmingExit) {
+            Button(viewModel.lobby?.host == true ? "全員のルームを終了" : "退出", role: .destructive) {
+                viewModel.command("leave", target: viewModel.lobby?.id)
+            }
+        }
         .navigationTitle("FindMe")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("退出", role: .destructive) {
-                    viewModel.leaveRoom()
+                    if viewModel.remoteMode {
+                        confirmingExit = true
+                    } else {
+                        viewModel.leaveRoom()
+                    }
                 }
                 .accessibilityLabel("ルームを退出")
             }
@@ -159,7 +186,7 @@ private struct RoomMapView: View {
         }
         .mapControls { MapCompass() }
         .overlay(alignment: .topLeading) {
-            Label("端末内デモ", systemImage: "iphone")
+            Label(viewModel.remoteMode ? "招待ルーム" : "端末内デモ", systemImage: "iphone")
                 .font(.caption.bold())
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -172,7 +199,8 @@ private struct RoomMapView: View {
     private var status: String {
         if !viewModel.requested { return "位置共有はオフです" }
         if !viewModel.isSharingLocation { return "許可を待っています" }
-        return viewModel.locations.isEmpty ? "現在地を取得中です…" : "位置共有中（この端末のみ）"
+        if viewModel.locations.isEmpty { return "現在地を取得中です…" }
+        return viewModel.remoteMode ? "位置共有中" : "位置共有中（この端末のみ）"
     }
 
     private var sharingControls: some View {
@@ -193,6 +221,11 @@ private struct RoomMapView: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(viewModel.requested ? Color(red: 0.73, green: 0.17, blue: 0.2) : ocean)
+            if viewModel.remoteMode {
+                Text("開始するとルーム内の全員に現在地を共有します。最長6時間で停止します。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             if let message = viewModel.errorMessage {
                 Text(message).foregroundStyle(.red)
             }
