@@ -1,13 +1,15 @@
 import { createServer } from 'node:http'
+import { invitations } from './invitations.mjs'
 import { randomUUID } from 'node:crypto'
 
 // Single-process test relay. Membership comes exclusively from a trusted issuer.
-export function relay(identify, members, now = Date.now) {
+export function relay(identify, members, now = Date.now, lobby = null) {
   const sessions = new Map()
   function prune() {
+    lobby?.prune()
     for (const [uid, entry] of sessions) {
       const grant = members.get(uid)
-      if (!grant || grant !== entry.grant || grant.until <= now() || entry.until <= now()) sessions.delete(uid)
+      if (!grant || grant !== entry.grant || grant.until <= now() || entry.until <= now() || entry.deadline <= now()) sessions.delete(uid)
       else if (entry.freshUntil <= now()) delete entry.point
     }
   }
@@ -31,13 +33,18 @@ export function relay(identify, members, now = Date.now) {
       const uid = await identify(auth[1])
       if (!uid) return send(401)
       prune()
+      if (lobby && req.url === '/lobby') {
+        const result = lobby.handle(uid, req.socket.remoteAddress, data)
+        prune()
+        return send(result.status, result.body)
+      }
       const grant = members.get(uid)
       if (!grant || !(grant.until > now())) return send(403)
       const keys = Object.keys(data).sort().join(',')
       if (req.url === '/begin') {
         if (keys !== 'room' || data.room !== grant.room) return send(403)
         const session = randomUUID()
-        sessions.set(uid, {grant, session, until: now() + 30000})
+        sessions.set(uid, {grant, session, deadline: now() + 21600000, until: now() + 30000})
         return send(200, {session})
       }
       const entry = sessions.get(uid)
@@ -72,4 +79,11 @@ export function firebaseRelay(auth, members) {
     try { return (await auth.verifyIdToken(token, true)).uid }
     catch { return null }
   }, members)
+}
+
+// Staging only. A random bearer capability represents one anonymous app process.
+export function guestRelay(now = Date.now, number) {
+  const members = new Map()
+  return relay(token => /^[a-f0-9]{64}$/.test(token) ? token : null,
+    members, now, invitations(members, now, number))
 }

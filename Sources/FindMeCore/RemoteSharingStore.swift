@@ -55,6 +55,17 @@ public actor RemoteSharingStore: SharingStore {
         return data
     }
 
+    public func lobby(_ action: String, target: String? = nil, name: String? = nil,
+                      value: String? = nil, review: Bool? = nil) async throws -> LobbyState {
+        var fields: [String: Any] = ["action": action]
+        fields["target"] = target
+        fields["name"] = name
+        fields["value"] = value
+        if let review { fields["value"] = review }
+        let data = try await post("lobby", fields)
+        return try JSONDecoder().decode(LobbyState.self, from: data)
+    }
+
     public func begin(in room: Room) async throws -> UUID {
         let data = try await post("begin", ["room": room.id])
         return try JSONDecoder().decode(Ticket.self, from: data).session

@@ -17,6 +17,10 @@ targets:
       path: FindMeApp/FindMeApp/Info.plist
       properties:
         UILaunchScreen: {}
+        GuestRelay: "$(GUEST_RELAY_URL)"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.findme.guest
+            CFBundleURLSchemes: [findme-guest]
         NSLocationWhenInUseUsageDescription: 位置共有を開始したときに、現在地をルームの地図に表示します。
     dependencies:
       - package: FindMeCore
