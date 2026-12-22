@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FindMe • 接続テスト</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+<header><b>FindMe</b><span>接続テスト</span></header>
+<p id="message" role="status"></p>
+<section id="entry">
+<h1>ルームに入る</h1>
+<label>検証用キー<input type="password" id="key" autocomplete="off" maxlength="128"></label>
+<label>表示名<input id="name" maxlength="32" placeholder="ニックネーム" autocomplete="off"></label>
+<label>参加番号<input id="number" inputmode="numeric" maxlength="6" placeholder="6桁の数字" autocomplete="off"></label>
+<button id="join">参加を申請</button>
+<button id="create" class="secondary">新しいルームを作成</button>
+</section>
+<section id="waiting" hidden><h1>承認を待っています</h1>主催者にこの確認番号を伝えてください。<strong id="check"></strong></section>
+<section id="host" hidden>
+<h2>参加番号</h2><strong id="code"></strong><small id="expires"></small>
+<button id="renew" class="secondary">番号を再発行</button>
+<p>名前と確認番号を照合してから承認してください。</p>
+<div id="requests"></div>
+</section>
+<section id="room" hidden>
+<h1 id="status">共有はオフです</h1>
+<div id="choices">
+<p>まずは模擬位置で試せます。現在地を選ぶと、ルームの参加者に最長6時間、位置情報が公開されます。</p>
+<button id="simulate">模擬位置を共有</button>
+<button id="real" class="secondary">現在地を共有する</button>
+</div>
+<button id="stop" class="danger" hidden>共有を停止</button>
+<div id="points" aria-live="polite"></div>
+</section>
+<button id="exit" class="secondary" hidden>退出</button>
+<footer>検証専用です。ページを閉じると参加状態は復元できません。別画面に切り替えると共有が止まります。通信が途切れた場合、サーバー上の位置は最後の送信から15秒で失効します。</footer>
+</main>
+<script src="/app.js" type="module"></script>
+</html>

@@ -13,6 +13,7 @@ final class RoomViewModel: NSObject, ObservableObject {
     @Published var isSharingLocation = false
 
     let remote: RemoteSharingStore?
+    @Published var stagingKey = ""
     @Published var lobby: LobbyState?
     @Published var invite: String?
     @Published var busy = false
@@ -73,6 +74,9 @@ final class RoomViewModel: NSObject, ObservableObject {
         Task {
             defer { busy = false }
             do {
+                if joiningRoom {
+                    try await remote.setStagingKey(stagingKey.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
                 let result = try await remote.lobby(action, target: target, name: joiningRoom ? name : nil,
                                                     value: action == "join" ? entry : nil, review: review)
                 apply(result)
@@ -81,7 +85,7 @@ final class RoomViewModel: NSObject, ObservableObject {
                     passphrase = ""
                 }
             } catch {
-                notice = "手続きに失敗しました。招待の有効期限や通信状態を確認して再試行してください。"
+                notice = "手続きに失敗しました。検証用キーと招待期限を確認し、休止中は1分ほど待って再試行してください。"
                 if let state = try? await remote.lobby("status") { apply(state) }
             }
         }

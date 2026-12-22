@@ -46,3 +46,18 @@ jobs:
             -scheme FindMe \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
+
+  staging-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test relay/*.test.mjs
+      - name: Two isolated mobile viewports with synthetic positions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/guest" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/guest/node_modules" node relay/browser-smoke.cjs

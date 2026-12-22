@@ -3,7 +3,7 @@ import { invitations } from './invitations.mjs'
 import { randomUUID } from 'node:crypto'
 
 // Single-process test relay. Membership comes exclusively from a trusted issuer.
-export function relay(identify, members, now = Date.now, lobby = null) {
+export function relay(identify, members, now = Date.now, lobby = null, gate = null) {
   const sessions = new Map()
   function prune() {
     lobby?.prune()
@@ -16,6 +16,7 @@ export function relay(identify, members, now = Date.now, lobby = null) {
   const timer = setInterval(prune, 1000)
   timer.unref()
   const server = createServer(async (req, res) => {
+    if (gate && !gate(req, res)) return
     const send = (status, data = {}) => {
       res.writeHead(status, {'Content-Type':'application/json', 'Cache-Control':'no-store'})
       res.end(JSON.stringify(data))
@@ -82,8 +83,8 @@ export function firebaseRelay(auth, members) {
 }
 
 // Staging only. A random bearer capability represents one anonymous app process.
-export function guestRelay(now = Date.now, number) {
+export function guestRelay(now = Date.now, number, gate) {
   const members = new Map()
   return relay(token => /^[a-f0-9]{64}$/.test(token) ? token : null,
-    members, now, invitations(members, now, number))
+    members, now, invitations(members, now, number), gate)
 }

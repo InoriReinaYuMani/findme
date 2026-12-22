@@ -17,6 +17,13 @@ struct GuestEntry: View {
                     }
                 }
             } else {
+                Section("検証環境") {
+                    SecureField("検証用キー", text: $model.stagingKey)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Text("検証専用です。実際の移動や安全確認には使用しないでください。")
+                        .font(.footnote)
+                }
                 Section("あなたの名前") {
                     TextField("表示名", text: $model.displayName)
                 }
