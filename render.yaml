@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: findme-guest-staging
+    runtime: node
+    plan: free
+    region: singapore
+    branch: task/free-staging-relay-20
+    autoDeployTrigger: off
+    buildCommand: node --test relay/*.test.mjs
+    startCommand: node relay/staging.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: ">=24.0.0 <25.0.0"
+      - key: FINDME_STAGE_KEY
+        generateValue: true
+      - key: FINDME_MODE
+        value: staging

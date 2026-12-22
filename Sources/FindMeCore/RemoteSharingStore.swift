@@ -23,6 +23,19 @@ public actor RemoteSharingStore: SharingStore {
         let session: UUID
     }
 
+    private var stagingKey: String?
+
+    public func setStagingKey(_ key: String) throws {
+        if key.isEmpty {
+            stagingKey = nil
+            return
+        }
+        guard key.range(of: "^[A-Za-z0-9+/=_-]{32,128}$", options: .regularExpression) != nil else {
+            throw URLError(.userAuthenticationRequired)
+        }
+        stagingKey = key
+    }
+
     private let endpoint: URL
     private let credential: @Sendable () async throws -> String
     private let client: URLSession
@@ -43,6 +56,9 @@ public actor RemoteSharingStore: SharingStore {
     private func post(_ path: String, _ fields: [String: Any]) async throws -> Data {
         var request = URLRequest(url: endpoint.appendingPathComponent(path))
         request.httpMethod = "POST"
+        if let stagingKey {
+            request.setValue(stagingKey, forHTTPHeaderField: "X-FindMe-Stage")
+        }
         request.httpBody = try JSONSerialization.data(withJSONObject: fields)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let token = try await credential()
