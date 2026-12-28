@@ -1,6 +1,31 @@
 import Foundation
 
 public struct LobbyState: Decodable, Sendable {
+    public struct Friend: Decodable, Identifiable, Sendable {
+        public let id: String
+        public let name: String
+        public let confirmed: Bool
+    }
+
+    public struct Member: Decodable, Identifiable, Sendable {
+        public let id: String
+        public let name: String
+        public let inside: Bool
+        public let checked: Bool
+    }
+
+    public let friendCode: String?
+    public let friends: [Friend]?
+    public let restricted: Bool?
+    public let teamNumber: Int?
+    public let leader: Bool?
+    public let roster: [Member]?
+    public let pins: [String: Int]?
+
+    public func team(for participant: UUID) -> Int? {
+        pins?[participant.uuidString.lowercased()]
+    }
+
     public struct Person: Decodable, Identifiable, Sendable {
         public let id: String
         public let name: String

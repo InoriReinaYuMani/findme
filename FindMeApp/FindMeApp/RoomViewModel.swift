@@ -15,6 +15,7 @@ final class RoomViewModel: NSObject, ObservableObject {
     let remote: RemoteSharingStore?
     @Published var stagingKey = ""
     @Published var lobby: LobbyState?
+    @Published var profile: LobbyState?
     @Published var invite: String?
     @Published var busy = false
     @Published var notice: String?
@@ -55,9 +56,10 @@ final class RoomViewModel: NSObject, ObservableObject {
         passphrase = ""
     }
 
-    func command(_ action: String, target: String? = nil, review: Bool? = nil) {
+    func command(_ action: String, target: String? = nil, review: Bool? = nil,
+                 alias: String? = nil, code: String? = nil) {
         guard let remote, !busy else { return }
-        let joiningRoom = action == "create" || action == "join"
+        let joiningRoom = action == "create" || action == "createCircle" || action == "join"
         let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         if joiningRoom && (name.isEmpty || name.utf16.count > 64) {
             notice = "短い表示名を入力してください。"
@@ -74,18 +76,18 @@ final class RoomViewModel: NSObject, ObservableObject {
         Task {
             defer { busy = false }
             do {
-                if joiningRoom {
+                if joiningRoom || lobby == nil {
                     try await remote.setStagingKey(stagingKey.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
-                let result = try await remote.lobby(action, target: target, name: joiningRoom ? name : nil,
-                                                    value: action == "join" ? entry : nil, review: review)
+                let result = try await remote.lobby(action, target: target, name: joiningRoom ? name : alias,
+                                                    value: action == "join" ? entry : code, review: review)
                 apply(result)
                 if joiningRoom {
                     invite = nil
                     passphrase = ""
                 }
             } catch {
-                notice = "手続きに失敗しました。検証用キーと招待期限を確認し、休止中は1分ほど待って再試行してください。"
+                notice = "操作できませんでした。検証用キー、招待期限、友達の相互登録、班の重複や定員をご確認ください。"
                 if let state = try? await remote.lobby("status") { apply(state) }
             }
         }
@@ -112,6 +114,7 @@ final class RoomViewModel: NSObject, ObservableObject {
     }
 
     private func apply(_ result: LobbyState) {
+        profile = result
         lobby = result.state == "outside" ? nil : result
         if let room = result.room {
             if activeRoom?.id != room {
