@@ -130,6 +130,9 @@ private struct RoomMapView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         sharingControls
+                        if viewModel.remoteMode {
+                            NavigationLink("班分け・点呼") { TeamView() }
+                        }
                         if viewModel.lobby?.host == true {
                             NavigationLink("招待・参加者の管理") { GuestManagement() }
                         }
@@ -170,7 +173,9 @@ private struct RoomMapView: View {
     private var roomMap: some View {
         Map {
             ForEach(viewModel.locations) { location in
-                Annotation(location.displayName, coordinate: CLLocationCoordinate2D(
+                let team = viewModel.lobby?.team(for: location.id)
+                let label = team.map { "第\($0)班 " } ?? ""
+                Annotation(label + location.displayName, coordinate: CLLocationCoordinate2D(
                     latitude: location.latitude,
                     longitude: location.longitude
                 )) {
@@ -178,7 +183,7 @@ private struct RoomMapView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(width: 38, height: 38)
-                        .background(ocean, in: Circle())
+                        .background(team.map(teamColor) ?? ocean, in: Circle())
                         .overlay(Circle().stroke(.white, lineWidth: 3))
                         .shadow(radius: 3, y: 2)
                 }

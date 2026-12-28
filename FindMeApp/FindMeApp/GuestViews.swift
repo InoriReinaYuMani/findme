@@ -5,6 +5,8 @@ import SwiftUI
 struct GuestEntry: View {
     @EnvironmentObject private var model: RoomViewModel
 
+    @State private var restricted = true
+
     var body: some View {
         Form {
             if let request = model.lobby, request.state == "waiting" {
@@ -27,6 +29,7 @@ struct GuestEntry: View {
                 Section("あなたの名前") {
                     TextField("表示名", text: $model.displayName)
                 }
+                FriendSection()
                 Section("招待された方") {
                     if model.invite != nil {
                         Label("招待を受け取りました", systemImage: "envelope.open")
@@ -45,7 +48,12 @@ struct GuestEntry: View {
                 }
                 if model.invite == nil {
                     Section("主催する方") {
-                        Button("新しいルームを作成") { model.command("create") }
+                        Toggle("友達の友達までに限定", isOn: $restricted)
+                        Text("オンにすると、招待を持つあなたの友達と、その友達だけが参加できます。")
+                            .font(.footnote)
+                        Button("新しいルームを作成") {
+                            model.command(restricted ? "createCircle" : "create")
+                        }
                     }
                 }
             }

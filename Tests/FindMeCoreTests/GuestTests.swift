@@ -2,6 +2,19 @@
 import XCTest
 
 final class GuestTests: XCTestCase {
+    func testTeamPinUsesParticipantIdentity() throws {
+        let participant = UUID()
+        let data = Data("""
+        {"state":"inside","teamNumber":2,"leader":true,"pins":{"\(participant.uuidString.lowercased())":2},
+         "roster":[{"id":"member","name":"Guest","inside":true,"checked":false}]}
+        """.utf8)
+        let state = try JSONDecoder().decode(LobbyState.self, from: data)
+        XCTAssertEqual(state.team(for: participant), 2)
+        XCTAssertNil(state.team(for: UUID()))
+        XCTAssertEqual(state.roster?.first?.checked, false)
+        XCTAssertEqual(state.roster?.first?.inside, true)
+    }
+
     func testInviteFormat() {
         let token = String(repeating: "a", count: 48)
         let link = "findme-guest://join/" + token
